@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 860">
+  <rect width="640" height="860" fill="#f3e6d3"/>
+  <g fill="#dfceb5">
+    <circle cx="32" cy="32" r="13"/><circle cx="92" cy="32" r="13"/><circle cx="152" cy="32" r="13"/><circle cx="212" cy="32" r="13"/><circle cx="272" cy="32" r="13"/><circle cx="332" cy="32" r="13"/><circle cx="392" cy="32" r="13"/><circle cx="452" cy="32" r="13"/><circle cx="512" cy="32" r="13"/><circle cx="572" cy="32" r="13"/>
+    <circle cx="32" cy="828" r="13"/><circle cx="92" cy="828" r="13"/><circle cx="152" cy="828" r="13"/><circle cx="212" cy="828" r="13"/><circle cx="272" cy="828" r="13"/><circle cx="332" cy="828" r="13"/><circle cx="392" cy="828" r="13"/><circle cx="452" cy="828" r="13"/><circle cx="512" cy="828" r="13"/><circle cx="572" cy="828" r="13"/>
+  </g>
+  <rect x="58" y="70" width="524" height="720" rx="24" fill="#d96545"/>
+  <path d="M110 540h420v120H110z" fill="#203c4a"/>
+  <path d="M168 332h304l64 208H104z" fill="#f1d29b"/>
+  <path d="M206 370h228l34 122H172z" fill="#8db8c0"/>
+  <circle cx="184" cy="666" r="34" fill="#f1d29b"/><circle cx="456" cy="666" r="34" fill="#f1d29b"/>
+  <path d="M134 246h372" stroke="#203c4a" stroke-width="18" stroke-linecap="round"/>
+  <path d="M320 146l46 54h-92z" fill="#f1d29b"/>
+  <text x="92" y="738" font-family="Georgia, serif" font-size="34" fill="#fff3d8" font-weight="700">ON THE WAY</text>
+</svg>

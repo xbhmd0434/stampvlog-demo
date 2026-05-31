@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>StampVlog / 时空邮局</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="phone-app">
+      <section class="camera-screen" aria-label="StampVlog 实况邮票生成器">
+        <canvas id="sceneCanvas" width="1080" height="1920" aria-label="取景预览"></canvas>
+
+        <header class="top-hud">
+          <div>
+            <p>StampVlog</p>
+            <strong>时空邮局</strong>
+          </div>
+          <span class="live-chip" id="liveChip"><i></i>Live Memory</span>
+        </header>
+
+        <div class="scene-note" id="sceneNote">上传照片或视频</div>
+
+        <div class="focus-guide" id="focusGuide" role="group" aria-label="主体选择框，可拖动和缩放">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <button class="resize-handle" id="resizeHandle" type="button" aria-label="缩放主体选择框"></button>
+          <em>拖动框选邮票重点</em>
+        </div>
+
+        <section class="bottom-sheet" aria-label="邮票生成控制">
+          <div class="sheet-handle"></div>
+
+          <div class="sheet-title">
+            <div>
+              <p id="statusKicker">Ready</p>
+              <h1 id="statusText">框选画面重点，生成实况邮票</h1>
+            </div>
+            <span id="metaDate">2026.05</span>
+          </div>
+
+          <div class="progress-track">
+            <div id="progressBar"></div>
+          </div>
+
+          <div class="meta-row" aria-label="素材状态">
+            <span id="metaLocation">CITY WALK</span>
+            <span id="metaTheme">FOCUS STAMP</span>
+            <span id="fileMode">等待上传</span>
+          </div>
+
+          <label class="label-editor">
+            <span>标签</span>
+            <input id="customLabelInput" type="text" maxlength="22" value="TRAVEL VLOG" />
+          </label>
+
+          <label class="prompt-editor">
+            <span>提示词</span>
+            <textarea
+              id="promptInput"
+              rows="3"
+              placeholder="例如：保留城市街景构图，让主体缓慢回头，整体像旅行明信片里的短片。"
+            ></textarea>
+          </label>
+
+          <div class="option-grid" aria-label="Seedance 输出设置">
+            <label>
+              <span>比例</span>
+              <select id="ratioSelect">
+                <option value="9:16" selected>9:16</option>
+                <option value="1:1">1:1</option>
+                <option value="16:9">16:9</option>
+              </select>
+            </label>
+            <label>
+              <span>时长</span>
+              <select id="durationSelect">
+                <option value="5" selected>5 秒</option>
+                <option value="10">10 秒</option>
+              </select>
+            </label>
+            <label>
+              <span>清晰度</span>
+              <select id="qualitySelect">
+                <option value="720p" selected>720p</option>
+                <option value="1080p">1080p</option>
+                <option value="480p">480p</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="reference-editor">
+            <span>参考示例 URL</span>
+            <input
+              id="referenceExampleInput"
+              type="url"
+              placeholder="可选，填可公网访问的图片或视频 URL"
+            />
+          </label>
+
+          <div class="upload-hint" id="uploadHint">
+            支持 JPG/PNG/WebP 静态照片，以及 MP4/MOV 视频。
+          </div>
+
+          <section class="debug-preview" aria-label="送模裁切图预览">
+            <div class="debug-preview__head">
+              <strong>送模裁切图</strong>
+              <span id="debugCropMeta">等待框选</span>
+            </div>
+            <div class="debug-preview__frame">
+              <img id="debugCropImage" alt="实际发送给大模型的裁切图" hidden />
+              <p id="debugCropEmpty">生成前会在这里显示实际送给大模型的裁切区域。</p>
+            </div>
+          </section>
+
+          <div class="actions">
+            <label class="ghost-button" for="uploadInput">上传</label>
+            <input
+              id="uploadInput"
+              type="file"
+              multiple
+              accept="image/*,video/*,.jpg,.jpeg,.png,.webp,.mp4,.mov,.m4v,.webm"
+            />
+            <button id="retakeButton" class="ghost-button" disabled>重选</button>
+            <button id="stampButton" class="stamp-button">生成邮票</button>
+            <button id="downloadButton" class="ghost-button" disabled>保存</button>
+          </div>
+        </section>
+      </section>
+
+      <section class="next-card" id="dynamicCard" aria-label="Seedance 任务状态">
+        <p class="eyebrow">Seedance Flow</p>
+        <h2 id="dynamicCardTitle">动态媒体任务会在这里显示状态、结果和下载入口。</h2>
+        <p class="dynamic-copy" id="dynamicStatusText">
+          上传视频后，会保存记录、轮询 Seedance 状态，并在回到页面时恢复结果。
+        </p>
+
+        <div class="dynamic-badges">
+          <span id="dynamicStatusBadge">未开始</span>
+          <span id="dynamicProviderBadge">Provider: -</span>
+          <span id="dynamicFileBadge">文件: -</span>
+        </div>
+
+        <video id="sourceVideoPreview" class="preview-player" controls playsinline muted hidden></video>
+        <video id="resultVideo" class="preview-player" controls playsinline hidden></video>
+
+        <div class="record-list" aria-label="任务记录">
+          <div>
+            <span>任务 ID</span>
+            <strong id="jobIdText">-</strong>
+          </div>
+          <div>
+            <span>取景框</span>
+            <strong id="jobFocusText">-</strong>
+          </div>
+          <div>
+            <span>结果</span>
+            <strong id="jobResultText">等待生成</strong>
+          </div>
+        </div>
+
+        <p class="dynamic-warning" id="dynamicWarningText">当前还没有动态媒体任务。</p>
+
+        <div class="task-actions">
+          <button id="retryJobButton" class="ghost-button" disabled>重试</button>
+          <button id="downloadVideoButton" class="ghost-button" disabled>下载视频</button>
+        </div>
+      </section>
+
+      <canvas id="stampCanvas" width="1080" height="1920" aria-label="生成结果"></canvas>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

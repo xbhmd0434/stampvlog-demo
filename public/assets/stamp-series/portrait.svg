@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 860">
+  <rect width="640" height="860" fill="#f5eadf"/>
+  <g fill="#e3d4c4">
+    <circle cx="32" cy="32" r="13"/><circle cx="92" cy="32" r="13"/><circle cx="152" cy="32" r="13"/><circle cx="212" cy="32" r="13"/><circle cx="272" cy="32" r="13"/><circle cx="332" cy="32" r="13"/><circle cx="392" cy="32" r="13"/><circle cx="452" cy="32" r="13"/><circle cx="512" cy="32" r="13"/><circle cx="572" cy="32" r="13"/>
+    <circle cx="32" cy="828" r="13"/><circle cx="92" cy="828" r="13"/><circle cx="152" cy="828" r="13"/><circle cx="212" cy="828" r="13"/><circle cx="272" cy="828" r="13"/><circle cx="332" cy="828" r="13"/><circle cx="392" cy="828" r="13"/><circle cx="452" cy="828" r="13"/><circle cx="512" cy="828" r="13"/><circle cx="572" cy="828" r="13"/>
+  </g>
+  <rect x="58" y="70" width="524" height="720" rx="24" fill="#8fb7aa"/>
+  <circle cx="320" cy="318" r="126" fill="#f4c9a4"/>
+  <path d="M218 278c34-96 176-110 220-14 16 34 4 78-12 108-54-34-134-36-216 0-18-38-16-70 8-94z" fill="#3f4c45"/>
+  <path d="M194 636c38-112 214-156 278 0v116H194z" fill="#d96b58"/>
+  <circle cx="276" cy="328" r="12" fill="#263a40"/><circle cx="364" cy="328" r="12" fill="#263a40"/>
+  <path d="M282 384c30 22 61 22 91 0" stroke="#8d4f44" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <text x="92" y="130" font-family="Georgia, serif" font-size="32" fill="#fff1dc" font-weight="700">PORTRAIT NOTE</text>
+  <circle cx="490" cy="660" r="54" fill="none" stroke="#fff1dc" stroke-width="5" opacity=".65"/>
+</svg>

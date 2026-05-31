@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 860">
+  <rect width="640" height="860" fill="#eee2cf"/>
+  <g fill="#ddd0b9">
+    <circle cx="32" cy="32" r="13"/><circle cx="92" cy="32" r="13"/><circle cx="152" cy="32" r="13"/><circle cx="212" cy="32" r="13"/><circle cx="272" cy="32" r="13"/><circle cx="332" cy="32" r="13"/><circle cx="392" cy="32" r="13"/><circle cx="452" cy="32" r="13"/><circle cx="512" cy="32" r="13"/><circle cx="572" cy="32" r="13"/>
+    <circle cx="32" cy="828" r="13"/><circle cx="92" cy="828" r="13"/><circle cx="152" cy="828" r="13"/><circle cx="212" cy="828" r="13"/><circle cx="272" cy="828" r="13"/><circle cx="332" cy="828" r="13"/><circle cx="392" cy="828" r="13"/><circle cx="452" cy="828" r="13"/><circle cx="512" cy="828" r="13"/><circle cx="572" cy="828" r="13"/>
+  </g>
+  <rect x="58" y="70" width="524" height="720" rx="24" fill="#111a31"/>
+  <path d="M92 702V390h74v312M214 702V270h90v432M352 702V350h66v352M468 702V228h78v474" fill="#26345d"/>
+  <path d="M58 700h524v90H58z" fill="#07111f"/>
+  <circle cx="430" cy="180" r="58" fill="#f55f9d" opacity=".82"/>
+  <path d="M122 168h120M118 220h188M356 512h148M108 612h88" stroke="#f8c65b" stroke-width="16" stroke-linecap="round"/>
+  <path d="M92 120c120 18 188 18 300 0" stroke="#55d8df" stroke-width="7" fill="none" opacity=".75"/>
+  <text x="92" y="748" font-family="Georgia, serif" font-size="34" fill="#f6c15d" font-weight="700">NIGHT WALK</text>
+  <circle cx="502" cy="128" r="48" fill="none" stroke="#55d8df" stroke-width="4" opacity=".7"/>
+</svg>

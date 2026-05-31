@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 860">
+  <rect width="640" height="860" fill="#f6ead8"/>
+  <g fill="#e2d3bc">
+    <circle cx="32" cy="32" r="13"/><circle cx="92" cy="32" r="13"/><circle cx="152" cy="32" r="13"/><circle cx="212" cy="32" r="13"/><circle cx="272" cy="32" r="13"/><circle cx="332" cy="32" r="13"/><circle cx="392" cy="32" r="13"/><circle cx="452" cy="32" r="13"/><circle cx="512" cy="32" r="13"/><circle cx="572" cy="32" r="13"/>
+    <circle cx="32" cy="828" r="13"/><circle cx="92" cy="828" r="13"/><circle cx="152" cy="828" r="13"/><circle cx="212" cy="828" r="13"/><circle cx="272" cy="828" r="13"/><circle cx="332" cy="828" r="13"/><circle cx="392" cy="828" r="13"/><circle cx="452" cy="828" r="13"/><circle cx="512" cy="828" r="13"/><circle cx="572" cy="828" r="13"/>
+  </g>
+  <rect x="58" y="70" width="524" height="720" rx="24" fill="#e9b256"/>
+  <path d="M90 196h460v132H90z" fill="#305d70"/>
+  <path d="M116 354h120v314H116zM278 354h116v314H278zM436 354h92v314h-92z" fill="#f8ead1"/>
+  <path d="M130 382h76v72h-76zM298 382h74v72h-74zM454 382h52v72h-52z" fill="#d75f4a"/>
+  <path d="M82 700h472" stroke="#264653" stroke-width="20" stroke-linecap="round"/>
+  <path d="M134 238h112M280 238h80M394 238h102" stroke="#fff4da" stroke-width="15" stroke-linecap="round"/>
+  <text x="94" y="128" font-family="Georgia, serif" font-size="30" fill="#264653" font-weight="700">STREET CORNER</text>
+  <text x="112" y="742" font-family="Georgia, serif" font-size="24" fill="#264653">CITY SAMPLE</text>
+</svg>

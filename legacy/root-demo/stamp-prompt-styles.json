@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "corePrompt": "Repaint only the cropped region from the input image into a stylized illustrated version while preserving the exact crop framing, subject position, scale, pose, and camera perspective. This is a full-bleed style transfer task for the input crop. The stylized scene must fill the entire output image edge to edge. Do not add any external layout element, frame, border, text, logo, watermark, blank canvas, white margin, mat, inset picture, background panel, checkerboard area, or decorative empty space.",
+  "constraintPrompt": "Preserve the original crop composition exactly. Maintain object scale, camera angle, silhouette placement, and spatial relationships. Only transform the visual style of the existing cropped content. Do not zoom in, zoom out, recrop, shift the subject, extend the scene, invent new objects, or redesign the layout. No text, no badge, no decorative border, no white margin, and no extra background.",
+  "styles": [
+    {
+      "style_id": "healing_watercolor",
+      "style_name": "治愈水彩",
+      "mood": "柔和、轻盈、纪念感、日系旅行手账",
+      "style_prompt": "Render the cropped content as a delicate healing watercolor illustration repaint. Use soft pigment diffusion, translucent layered color, subtle brush texture, gentle edges, and warm natural light. Keep the original composition, silhouette, and scene structure unchanged. No border, no text, no graphic layout, and no decorative empty space."
+    },
+    {
+      "style_id": "anime_memory_stamp",
+      "style_name": "日系动画",
+      "mood": "温暖、青春、故事感、人物友好",
+      "style_prompt": "Render the cropped content as a premium Japanese anime-inspired illustration repaint. Use clean shapes, soft cinematic color, expressive but gentle lighting, and a slightly dreamy atmosphere. Keep the subject highly recognizable while preserving the original crop composition and scene structure. No border, no text, no layout, and no decorative empty space."
+    },
+    {
+      "style_id": "vintage_travel_poster",
+      "style_name": "复古海报",
+      "mood": "收藏感、旅行纪念、经典广告质感",
+      "style_prompt": "Render the cropped content as a vintage illustrated repaint with retro print texture, warm faded colors, elegant contrast, and nostalgic travel mood. Preserve the original crop framing and subject placement exactly. Use cream, dusty blue, faded coral, muted green, and warm sunlight tones. No layout, no border, no text, and no extra margins."
+    },
+    {
+      "style_id": "matisse_cutout",
+      "style_name": "马蒂斯剪纸",
+      "mood": "艺术感、现代、高级、色块美感",
+      "style_prompt": "Render the cropped content as a modern Matisse-inspired illustration repaint. Use elegant cut-paper-like shapes, flat gouache color blocks, bold simplified forms, and refined artistic abstraction. Preserve the original subject silhouette and crop composition without introducing a border, white margin, or extra layout."
+    },
+    {
+      "style_id": "storybook_dream",
+      "style_name": "童话绘本",
+      "mood": "梦幻、温柔、适合宠物花朵家庭场景",
+      "style_prompt": "Render the cropped content as a dreamy storybook illustration repaint. Use soft brushwork, whimsical color harmony, cozy handmade feeling, gentle highlights, and tender emotional storytelling. Preserve the original crop framing and scene structure. Dreamy but tasteful, magical but clean, with no border, text, or page layout."
+    },
+    {
+      "style_id": "film_scrapbook",
+      "style_name": "胶片手账",
+      "mood": "生活方式、旅行记录、轻复古",
+      "style_prompt": "Render the cropped content as a scrapbook-inspired illustration repaint with subtle analog film aesthetics. Use soft grain, faded travel-diary colors, and a handcrafted journal feeling while preserving the original crop composition. Keep it minimal, elegant, and emotionally intimate. No frame, no label, no notebook layout, and no extra margins."
+    },
+    {
+      "style_id": "editorial_luxury",
+      "style_name": "法式编辑感",
+      "mood": "高级、时尚、杂志感、适合建筑人物",
+      "style_prompt": "Render the cropped content as a luxury editorial-style illustration repaint. Use clean silhouette control, elegant color restraint, soft premium lighting, and polished visual finish while preserving the original crop framing and scene structure. Minimal, chic, and sophisticated, with no border, no typography, and no magazine layout."
+    },
+    {
+      "style_id": "pastel_morning_light",
+      "style_name": "晨光粉彩",
+      "mood": "明亮、柔软、适合天空海边樱花落日",
+      "style_prompt": "Render the cropped content as a soft pastel illustration repaint touched by morning sunlight. Use creamy pastel blending, luminous atmosphere, subtle painterly texture, and airy emotional warmth while preserving the original crop composition. Use warm cream, pale pink, powder orange, soft blue, and sunlit beige tones. Elegant and serene, with no border, text, or decorative layout."
+    }
+  ]
+}

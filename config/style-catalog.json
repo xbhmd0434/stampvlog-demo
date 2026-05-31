@@ -1,0 +1,135 @@
+{
+  "version": "1.0.0",
+  "defaultStyleId": "travel-memory",
+  "systemPrompt": "Preserve the cropped subject, keep the composition coherent, and produce a polished stamp-inspired memory artifact with clear focal hierarchy and a distinct printmaking language.",
+  "constraints": [
+    "Respect the selected crop, motion direction, and visible subject boundaries.",
+    "Keep the output safe, brand-neutral, and free of copyrighted characters or logos.",
+    "Use tactile paper, ink, and postmark cues instead of generic neon sci-fi effects.",
+    "Vary the material language across generations: engraving, risograph, silkscreen, lithograph, cyanotype, collage print, watercolor wash, ticket graphics, and archive proof are all valid when they preserve the original content."
+  ],
+  "channels": {
+    "static": {
+      "prefix": "Create a collectible static postage stamp treatment from the cropped image, using one clear printmaking language rather than a generic filter.",
+      "analysisTemplate": "Ground the stamp metadata in the analyzed location, theme, palette, postmark, note, and the chosen material print style."
+    },
+    "video": {
+      "prefix": "Create a short cinematic Seedance video continuation from the processed clip with a stamp-art surface language.",
+      "analysisTemplate": "Retain the analyzed travel-memory cues in motion, color, pacing, ink texture, and paper/postmark details when metadata is available."
+    }
+  },
+  "fallback": {
+    "staticPrompt": "Keep the result tactile, collectible, and suitable for a printed stamp souvenir, but vary the craft language strongly.",
+    "videoPrompt": "Keep the motion natural and preserve the original subject as a travel-memory vignette with visible postal print texture."
+  },
+  "styles": [
+    {
+      "id": "travel-memory",
+      "label": "Travel Memory",
+      "description": "Warm postcard nostalgia with balanced paper texture and documentary realism.",
+      "prompt": "Warm travel postcard, tactile paper grain, documentary framing, soft postal ink, refined souvenir mood.",
+      "palette": {
+        "primary": "#d95d39",
+        "secondary": "#245c73",
+        "paper": "#f7f3ec",
+        "accent": "#b43c2f"
+      }
+    },
+    {
+      "id": "sunlit-escape",
+      "label": "Sunlit Escape",
+      "description": "Bright coastal tone with airy highlights and playful holiday energy.",
+      "prompt": "Sunlit vacation memory, airy highlights, gentle sea-breeze palette, playful but elegant stamp feeling.",
+      "palette": {
+        "primary": "#f28f3b",
+        "secondary": "#2e6f95",
+        "paper": "#fbf4e8",
+        "accent": "#d1495b"
+      }
+    },
+    {
+      "id": "night-letter",
+      "label": "Night Letter",
+      "description": "Moody evening travel mood with deep ink and calm cinematic contrast.",
+      "prompt": "Nighttime travel letter, moody cinematic contrast, deep postal ink, restrained glow, elegant keepsake mood.",
+      "palette": {
+        "primary": "#ba6f4d",
+        "secondary": "#264653",
+        "paper": "#f2ece2",
+        "accent": "#8d3b3b"
+      }
+    },
+    {
+      "id": "engraved-archive",
+      "label": "Engraved Archive",
+      "description": "Fine-line intaglio, museum archive proof texture, and old document restraint.",
+      "prompt": "Vintage intaglio engraving, fine etched linework, archive proof paper, restrained sepia and slate ink, postal seal marks, high-detail collector certificate mood.",
+      "palette": {
+        "primary": "#6f4b3e",
+        "secondary": "#35434a",
+        "paper": "#eee2d0",
+        "accent": "#a65f45"
+      }
+    },
+    {
+      "id": "risograph-pop",
+      "label": "Risograph Pop",
+      "description": "Bright misregistered ink layers with playful contemporary zine energy.",
+      "prompt": "Experimental risograph print, visible ink misregistration, bold two-color overprint, zine-like grain, playful collectible stamp energy, crisp subject-preserving edges.",
+      "palette": {
+        "primary": "#ef4f35",
+        "secondary": "#227c9d",
+        "paper": "#fff1d6",
+        "accent": "#ffcb47"
+      }
+    },
+    {
+      "id": "cyanotype-route",
+      "label": "Cyanotype Route",
+      "description": "Blueprint blue travel-document treatment with route-map precision.",
+      "prompt": "Cyanotype blueprint stamp, deep Prussian blue shadows, pale paper exposure, route-map registration marks, clean transit-ticket geometry, quiet technical memory.",
+      "palette": {
+        "primary": "#185a8d",
+        "secondary": "#0d2f4f",
+        "paper": "#e7f1ee",
+        "accent": "#df6f4f"
+      }
+    },
+    {
+      "id": "watercolor-airmail",
+      "label": "Watercolor Airmail",
+      "description": "Soft wash, airy paper bleed, and gentle vacation correspondence.",
+      "prompt": "Watercolor airmail stamp, translucent pigment wash, soft paper bleed, hand-stamped cancellation texture, sea-breeze light, delicate but sharp subject details.",
+      "palette": {
+        "primary": "#5aa9a8",
+        "secondary": "#3d6f8e",
+        "paper": "#f8f1df",
+        "accent": "#e58a7b"
+      }
+    },
+    {
+      "id": "ticket-collage",
+      "label": "Ticket Collage",
+      "description": "Layered transit ticket scraps, overprint blocks, and scrapbook tactility.",
+      "prompt": "Transit-ticket collage print, layered paper scraps, overprint blocks, stamped date marks, tactile scrapbook grain, graphic travel-label rhythm, brand-neutral and subject-preserving.",
+      "palette": {
+        "primary": "#c75b39",
+        "secondary": "#476a62",
+        "paper": "#f4ead8",
+        "accent": "#d9a441"
+      }
+    },
+    {
+      "id": "food-receipt",
+      "label": "Macaron Food",
+      "description": "Soft macaron-pastel food stamp for meals, coffee, snacks, and table memories.",
+      "prompt": "Macaron-pastel food photography postage stamp, high-key creamy daylight, soft diffused window light, gentle natural shadows, peach cream, butter yellow, pistachio green, milk blue, strawberry pink and warm ivory print palette, true-to-life food colors preserved, real ingredient texture, steam, sauce gloss, oil sheen, crumbs and condensation visible, plate and tableware edges preserved, gentle risograph paper grain, delicious freshly served mood, no plastic food, no waxy clay texture, no invented dishes, no fake garnish, no flat sticker, no menu-poster redesign.",
+      "palette": {
+        "primary": "#c65f34",
+        "secondary": "#6f7f52",
+        "paper": "#fff0d8",
+        "accent": "#d69a3a"
+      }
+    }
+  ]
+}

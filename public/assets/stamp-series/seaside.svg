@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 860">
+  <rect width="640" height="860" fill="#f8efe1"/>
+  <g fill="#e8ddc7">
+    <circle cx="32" cy="32" r="13"/><circle cx="92" cy="32" r="13"/><circle cx="152" cy="32" r="13"/><circle cx="212" cy="32" r="13"/><circle cx="272" cy="32" r="13"/><circle cx="332" cy="32" r="13"/><circle cx="392" cy="32" r="13"/><circle cx="452" cy="32" r="13"/><circle cx="512" cy="32" r="13"/><circle cx="572" cy="32" r="13"/>
+    <circle cx="32" cy="828" r="13"/><circle cx="92" cy="828" r="13"/><circle cx="152" cy="828" r="13"/><circle cx="212" cy="828" r="13"/><circle cx="272" cy="828" r="13"/><circle cx="332" cy="828" r="13"/><circle cx="392" cy="828" r="13"/><circle cx="452" cy="828" r="13"/><circle cx="512" cy="828" r="13"/><circle cx="572" cy="828" r="13"/>
+  </g>
+  <rect x="58" y="70" width="524" height="720" rx="24" fill="#b9dde0"/>
+  <path d="M58 520c90-52 160-36 238-14 106 30 178 18 286-50v334H58z" fill="#f0a06d"/>
+  <path d="M58 560c112-42 171-22 258 6 102 32 174 17 266-42v266H58z" fill="#2f7f8a"/>
+  <circle cx="456" cy="190" r="74" fill="#f7d37b"/>
+  <path d="M112 302c66-44 126-63 180-58 65 6 113 45 156 100" fill="none" stroke="#fff4d8" stroke-width="18" stroke-linecap="round"/>
+  <text x="90" y="128" font-family="Georgia, serif" font-size="34" fill="#1d6872" font-weight="700">SEA MEMORY</text>
+  <text x="91" y="744" font-family="Georgia, serif" font-size="24" fill="#fff7df">SLOW MAIL 01</text>
+  <circle cx="496" cy="694" r="52" fill="none" stroke="#1d6872" stroke-width="5" opacity=".55"/>
+  <circle cx="496" cy="694" r="35" fill="none" stroke="#1d6872" stroke-width="3" opacity=".45"/>
+</svg>
