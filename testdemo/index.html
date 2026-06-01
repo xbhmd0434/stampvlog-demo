@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StampVlog 人物框选提示词工作台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="intro-panel">
+        <p class="eyebrow">StampVlog Testdemo</p>
+        <h1>上传一张图，框出人物，生成给 GPT 的原项目提示词</h1>
+        <p class="intro-copy">
+          上传原图后，拖动或缩放红色框。页面会同时给你：带框的原图片、被截取的局部图片、原项目写给 AI Agent 的提示词，以及一条和主项目语义一致的生成进度。
+        </p>
+      </section>
+
+      <section class="workspace">
+        <section class="input-column" aria-label="图片框选">
+          <label class="upload-strip">
+            <span>
+              <strong>上传原图</strong>
+              <small>支持 jpg、png、webp 等常见图片格式</small>
+            </span>
+            <input id="imageInput" type="file" accept="image/*" />
+          </label>
+
+          <section class="progress-panel" aria-label="生成进度">
+            <div class="progress-panel__top">
+              <strong id="progressTitle">导入素材后，开始邮票创作</strong>
+              <span id="progressPercent">0%</span>
+            </div>
+            <span class="progress-panel__track">
+              <span id="progressFill" class="progress-panel__fill"></span>
+            </span>
+            <div id="progressSteps" class="progress-panel__steps">
+              <span>拆开照片</span>
+              <span>识别主角</span>
+              <span>匹配风格</span>
+              <span>上色盖戳</span>
+              <span>放入邮集</span>
+            </div>
+            <p id="progressMessage">先上传图片，再框选要做成邮票的重点区域。</p>
+          </section>
+
+          <section class="crop-workbench">
+            <div class="canvas-card">
+              <div class="section-heading">
+                <p class="eyebrow">Framed Original</p>
+                <h2>有框的原图片</h2>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="framedCanvas" aria-label="带框原图"></canvas>
+                <p id="emptyState" class="empty-state">先上传一张图片，红色框会出现在这里。</p>
+              </div>
+              <p class="helper-text">拖动框内区域移动位置，拖动四角缩放框选范围。</p>
+            </div>
+
+            <div class="canvas-card">
+              <div class="section-heading">
+                <p class="eyebrow">Cropped Part</p>
+                <h2>被截取的部分</h2>
+              </div>
+              <div class="crop-preview-wrap">
+                <canvas id="cropCanvas" aria-label="截取结果"></canvas>
+                <p id="cropEmptyState" class="empty-state">截取结果会自动显示在这里。</p>
+              </div>
+              <div class="button-row compact">
+                <button id="downloadFramed" type="button">保存带框原图</button>
+                <button id="downloadCrop" class="secondary-button" type="button">保存截取图</button>
+              </div>
+              <p id="saveStatus" class="save-status" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <section class="form-panel" aria-label="提示词设置">
+            <label>
+              补充给 Agent 的用户要求
+              <input id="personRole" value="subject=人物; intent=温柔纪念" />
+            </label>
+
+            <label>
+              原项目邮票外框样式
+              <select id="stylePreset">
+                <option value="classic-post">Classic Post</option>
+                <option value="passport-blue">Airmail Blue</option>
+                <option value="film-archive">Film Archive</option>
+                <option value="coastal-mail">Coastal Mail</option>
+              </select>
+            </label>
+          </section>
+        </section>
+
+        <section class="output-panel" aria-label="生成结果">
+          <div class="output-header">
+            <div>
+              <p class="eyebrow">Copy To Your GPT</p>
+              <h2>应该给 GPT 的提示词</h2>
+            </div>
+          </div>
+          <textarea id="promptOutput" spellcheck="false"></textarea>
+          <div class="button-row">
+            <button id="generateButton" type="button">刷新提示词</button>
+            <button id="copyButton" class="secondary-button" type="button">复制提示词</button>
+          </div>
+          <p id="copyStatus" class="copy-status" aria-live="polite"></p>
+        </section>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
