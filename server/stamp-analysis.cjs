@@ -103,6 +103,11 @@ function analyzeStamp({ hints = {}, styleId, userPrompt = "", customLabel = "" }
       },
       postmark,
       note: `${style.label} ${orientation} frame with brightness ${brightness.toFixed(2)} and contrast ${contrast.toFixed(2)}.`,
+      sceneType: "unknown",
+      subjectSummary: "本地模式下未调用视觉模型，按用户选择和画面亮度生成邮票。",
+      mood: brightness > 0.72 ? "明亮" : brightness < 0.3 ? "夜色" : "纪念",
+      recommendedIntent: "warm-memory",
+      safetyNotes: ["保持主体不变", "美食默认保持可口", "人像默认保持自然"],
       signals: {
         brightness,
         contrast,
@@ -122,6 +127,11 @@ function analyzeStamp({ hints = {}, styleId, userPrompt = "", customLabel = "" }
       },
       intensity: clamp(0.22 + contrast * 0.35, 0.18, 0.58),
       postmark,
+      sceneType: "unknown",
+      subjectSummary: "本地模式下使用默认画面分析。",
+      mood: "纪念",
+      recommendedIntent: "warm-memory",
+      safetyNotes: ["保持主体不变", "默认避免阴森和恶心质感"],
     },
   };
 }
@@ -139,6 +149,11 @@ function createFallbackAnalysis({ styleId, reason = "", userPrompt = "", customL
       palette: meta.palette,
       postmark: customLabel ? toTag(customLabel, meta.postmark, 12) : meta.postmark,
       note: userPrompt ? `Fallback analysis used. Prompt hint: ${String(userPrompt).slice(0, 48)}` : meta.note,
+      sceneType: "unknown",
+      subjectSummary: "视觉分析失败，已使用默认邮票分析。",
+      mood: "纪念",
+      recommendedIntent: "warm-memory",
+      safetyNotes: ["保持主体不变", "默认避免阴森和恶心质感"],
       signals: {
         brightness: 0.5,
         contrast: 0.35,
@@ -147,6 +162,11 @@ function createFallbackAnalysis({ styleId, reason = "", userPrompt = "", customL
     },
     meta: {
       ...meta,
+      sceneType: "unknown",
+      subjectSummary: "视觉分析失败，已使用默认邮票分析。",
+      mood: "纪念",
+      recommendedIntent: "warm-memory",
+      safetyNotes: ["保持主体不变", "默认避免阴森和恶心质感"],
       postmark: customLabel ? toTag(customLabel, meta.postmark, 12) : meta.postmark,
     },
   };

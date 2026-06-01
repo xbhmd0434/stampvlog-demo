@@ -19,6 +19,10 @@ const { DashScopeService } = require("./dashscope-service.cjs");
 const DASH_SCOPE_ENDPOINT =
   process.env.DASHSCOPE_ENDPOINT || "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions";
 const DASH_SCOPE_MODEL = process.env.DASHSCOPE_MODEL || "qwen-vl-max-latest";
+const DASH_SCOPE_FALLBACK_MODELS = parseModelList(
+  process.env.DASHSCOPE_FALLBACK_MODELS || process.env.DASHSCOPE_FALLBACK_MODEL || "",
+  DASH_SCOPE_MODEL,
+);
 const WAN_IMAGE_ENDPOINT =
   process.env.WAN_IMAGE_ENDPOINT ||
   "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation";
@@ -40,6 +44,19 @@ function extractJson(text) {
   }
 }
 
+function parseModelList(value, primaryModel) {
+  return String(value || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .filter((item, index, all) => item !== primaryModel && all.indexOf(item) === index);
+}
+
+function isRetryableModelError(error) {
+  const text = String(error?.message || error || "").toLowerCase();
+  return /quota|limit|throttl|insufficient|exhaust|exceed|billing|balance|model|not found|not exist|unsupported|unavailable|invalid model|deployment|timeout|timed out|network|abort|503|502|504|429|rate/.test(text);
+}
+
 function normalizeMeta(meta = {}) {
   const compact = (value, fallback, maxLength) =>
     String(value || fallback).trim().replace(/\s+/g, " ").slice(0, maxLength);
@@ -57,6 +74,13 @@ function normalizeMeta(meta = {}) {
     theme: compact(meta.theme, "FOCUS STAMP", 22).toUpperCase(),
     date: compact(meta.date, new Date().toISOString().slice(0, 7).replace("-", "."), 10),
     note: compact(meta.note, "DashScope generated a stamp memory.", 80),
+    sceneType: compact(meta.sceneType || meta.subjectType, "unknown", 24).toLowerCase(),
+    subjectSummary: compact(meta.subjectSummary, "Selected image region for a stamp.", 120),
+    mood: compact(meta.mood, "memory", 40),
+    recommendedIntent: compact(meta.recommendedIntent, "warm-memory", 32),
+    safetyNotes: Array.isArray(meta.safetyNotes)
+      ? meta.safetyNotes.map((item) => compact(item, "", 80)).filter(Boolean).slice(0, 4)
+      : [],
     palette: {
       primary: hex(meta.palette?.primary, "#d95d39"),
       secondary: hex(meta.palette?.secondary, "#245c73"),
@@ -215,7 +239,7 @@ async function requestWanStylizedImage({ imageBase64, style, requestId, outputSi
   }
 }
 
-async function requestDashScopeMeta({ imageBase64, requestId }) {
+async function requestDashScopeMeta({ imageBase64, requestId, userPrompt = "", model = DASH_SCOPE_MODEL }) {
   if (!process.env.DASHSCOPE_API_KEY) {
     throw createHttpError(503, {
       error: "Missing DASHSCOPE_API_KEY.",
@@ -228,8 +252,15 @@ async function requestDashScopeMeta({ imageBase64, requestId }) {
   }
   const startedAt = Date.now();
   const prompt = [
-    "You are helping a mobile app turn a selected photo area into a travel stamp.",
+    "You are helping a mobile app turn a user photo into a collectible postage stamp.",
+    "First understand the whole image, then recommend how the app should stylize only the selected crop.",
     "Look at the image and return ONLY valid JSON with these keys:",
+    "sceneType: one of food, portrait, group_portrait, landscape, city, object, pet, document, other,",
+    "subjectSummary: one concise Chinese sentence describing what the whole image shows,",
+    "mood: 1-4 Chinese words describing the emotional tone,",
+    "recommendedIntent: one of warm-memory, beauty, faithful, prank, dark-food,",
+    "safetyNotes: an array of short Chinese guardrails for preserving the subject,",
+    userPrompt ? `User selected options: ${String(userPrompt).slice(0, 180)}` : "",
     "location: 2-3 English words suitable for a stamp,",
     "theme: 2-3 English words describing the mood,",
     "date: YYYY.MM,",
@@ -237,6 +268,7 @@ async function requestDashScopeMeta({ imageBase64, requestId }) {
     "palette: an object with primary, secondary, paper, accent as #RRGGBB colors inspired by the image,",
     "intensity: a number from 0.15 to 0.65 for how strong the visual tint should be,",
     "postmark: 1-2 short English words for the circular postmark.",
+    "Default rule: food should look edible and appealing; portraits should remain natural and recognizable. Only recommend dark-food when the user's prompt clearly asks for dark cuisine or the food looks intentionally unpleasant.",
     "Keep location, theme, and postmark uppercase and concise.",
   ].join("\n");
   try {
@@ -247,7 +279,7 @@ async function requestDashScopeMeta({ imageBase64, requestId }) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: DASH_SCOPE_MODEL,
+        model,
         messages: [
           {
             role: "user",
@@ -262,46 +294,46 @@ async function requestDashScopeMeta({ imageBase64, requestId }) {
     const result = await dashscopeResponse.json();
     const latencyMs = Date.now() - startedAt;
     if (!dashscopeResponse.ok) {
-      console.warn(`[DashScope] ${requestId} failed ${dashscopeResponse.status} model=${DASH_SCOPE_MODEL} latency=${latencyMs}ms`);
+      console.warn(`[DashScope] ${requestId} failed ${dashscopeResponse.status} model=${model} latency=${latencyMs}ms`);
       throw createHttpError(dashscopeResponse.status, {
         error: result?.message || result?.error?.message || "DashScope request failed.",
         detail: result,
         requestId,
         source: "dashscope-error",
-        model: DASH_SCOPE_MODEL,
+        model,
         latencyMs,
       });
     }
     const content = result?.choices?.[0]?.message?.content || "";
     const parsed = extractJson(content);
     if (!parsed) {
-      console.warn(`[DashScope] ${requestId} returned non-json model=${DASH_SCOPE_MODEL} latency=${latencyMs}ms`);
+      console.warn(`[DashScope] ${requestId} returned non-json model=${model} latency=${latencyMs}ms`);
       throw createHttpError(502, {
         error: "DashScope did not return JSON metadata.",
         raw: content,
         requestId,
         source: "dashscope-non-json",
-        model: DASH_SCOPE_MODEL,
+        model,
         latencyMs,
       });
     }
-    console.log(`[DashScope] ${requestId} ok model=${DASH_SCOPE_MODEL} latency=${latencyMs}ms`);
+    console.log(`[DashScope] ${requestId} ok model=${model} latency=${latencyMs}ms`);
     return {
       ...normalizeMeta(parsed),
       requestId,
       source: "dashscope",
-      model: DASH_SCOPE_MODEL,
+      model,
       latencyMs,
     };
   } catch (error) {
     if (error?.payload) throw error;
     const latencyMs = Date.now() - startedAt;
-    console.warn(`[DashScope] ${requestId} network-error model=${DASH_SCOPE_MODEL} latency=${latencyMs}ms`);
+    console.warn(`[DashScope] ${requestId} network-error model=${model} latency=${latencyMs}ms`);
     throw createHttpError(502, {
       error: error.message || "Unable to reach DashScope.",
       requestId,
       source: "dashscope-network-error",
-      model: DASH_SCOPE_MODEL,
+      model,
       latencyMs,
     });
   }
@@ -563,13 +595,45 @@ async function createServer() {
       if (request.method === "POST" && url.pathname === "/api/analyze-stamp") {
         const payload = await parseJsonRequest(request);
         let analyzed;
+        if (isDataImageUrl(payload.imageBase64) && process.env.DASHSCOPE_API_KEY) {
+          const analysisModels = [DASH_SCOPE_MODEL, ...DASH_SCOPE_FALLBACK_MODELS];
+          let lastAnalysisError = null;
+          for (let index = 0; index < analysisModels.length; index += 1) {
+            const model = analysisModels[index];
+            try {
+              const metaResult = await requestDashScopeMeta({
+                imageBase64: payload.imageBase64,
+                requestId: `analysis_${Date.now().toString(36)}`,
+                userPrompt: payload.userPrompt,
+                model,
+              });
+              analyzed = {
+                success: true,
+                fallbackUsed: index > 0,
+                warnings: index > 0 ? [`Vision analysis fallback model used: ${model}`] : [],
+                analysis: metaResult,
+                meta: metaResult,
+              };
+              break;
+            } catch (error) {
+              lastAnalysisError = error;
+              console.warn(`[server] DashScope whole-image analysis failed on ${model}:`, error.message);
+              if (!isRetryableModelError(error)) break;
+            }
+          }
+          if (!analyzed && lastAnalysisError) {
+            console.warn("[server] DashScope whole-image analysis exhausted fallback models:", lastAnalysisError.message);
+          }
+        }
         try {
-          analyzed = analyzeStamp({
-            hints: payload.hints || {},
-            styleId: payload.styleId,
-            userPrompt: payload.userPrompt,
-            customLabel: payload.customLabel,
-          });
+          if (!analyzed) {
+            analyzed = analyzeStamp({
+              hints: payload.hints || {},
+              styleId: payload.styleId,
+              userPrompt: payload.userPrompt,
+              customLabel: payload.customLabel,
+            });
+          }
         } catch (error) {
           analyzed = createFallbackAnalysis({
             styleId: payload.styleId,

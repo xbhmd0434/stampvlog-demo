@@ -98,6 +98,10 @@ function compactMeta(meta = {}) {
   return {
     location: sanitizeText(meta.location, 40),
     theme: sanitizeText(meta.theme, 40),
+    sceneType: sanitizeText(meta.sceneType || meta.subjectType, 40),
+    subjectSummary: sanitizeText(meta.subjectSummary, 140),
+    mood: sanitizeText(meta.mood, 40),
+    recommendedIntent: sanitizeText(meta.recommendedIntent, 40),
     postmark: sanitizeText(meta.postmark, 24),
     note: sanitizeText(meta.note, 120),
     palette: {
@@ -127,6 +131,10 @@ function buildPromptPackage({
     ? sanitizeText(
         [
           catalog.channels[resolvedChannel]?.analysisTemplate || "",
+          analysis.sceneType ? `sceneType=${analysis.sceneType}` : "",
+          analysis.subjectSummary ? `subject=${analysis.subjectSummary}` : "",
+          analysis.mood ? `mood=${analysis.mood}` : "",
+          analysis.recommendedIntent ? `recommendedIntent=${analysis.recommendedIntent}` : "",
           analysis.location ? `location=${analysis.location}` : "",
           analysis.theme ? `theme=${analysis.theme}` : "",
           analysis.postmark ? `postmark=${analysis.postmark}` : "",

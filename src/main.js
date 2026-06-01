@@ -53,6 +53,8 @@ function createEmptyCreatorState() {
     stampImage: null,
     stampStyleId: "",
     stampSubjectId: "auto",
+    generationIntentId: "warm-memory",
+    staticProgress: null,
     seriesDraft: null,
     panelCollapsed: false,
     sourceDuration: 0,
@@ -185,6 +187,44 @@ const STAMP_SUBJECT_MODES = [
     hint: "票据 / 礼物 / 日用品",
     prompt:
       "Object-specific treatment: preserve the object's silhouette, material, labels as abstract marks, shadows, tabletop contact, and small details. Use collector-card clarity, archive proof texture, and careful edge contrast.",
+  },
+];
+
+const STAMP_INTENT_MODES = [
+  {
+    id: "warm-memory",
+    name: "温柔纪念",
+    hint: "默认更温暖、干净、好收藏",
+    prompt:
+      "User intent: warm memory. Keep the scene gentle, cozy, appetizing for food, natural for people, and suitable for a treasured collectible stamp. Avoid horror, decay, dirt, sickness, uncanny faces, grotesque textures, and unpleasant shadows.",
+  },
+  {
+    id: "beauty",
+    name: "更好看",
+    hint: "人像自然变美，食物更诱人",
+    prompt:
+      "User intent: flattering polish. For portraits, improve lighting, skin-friendly warmth, facial clarity, hair detail, and overall elegance without changing identity, age, facial structure, body shape, or expression. For food, make it freshly served and delicious while preserving the actual dish.",
+  },
+  {
+    id: "faithful",
+    name: "真实保留",
+    hint: "像给今天盖一个邮戳",
+    prompt:
+      "User intent: faithful record. Preserve the original mood, subject, flaws, lighting direction, and real-life texture. Add only tactile stamp print treatment, paper grain, ink, and subtle postal details.",
+  },
+  {
+    id: "prank",
+    name: "朋友恶搞",
+    hint: "好笑一点，但不要吓人",
+    prompt:
+      "User intent: playful prank. Make the result humorous, cute, exaggerated, meme-like, or silly through print color, stamps, tiny postal marks, and expressive texture, but keep faces recognizable and avoid gore, horror, humiliation, or hateful changes.",
+  },
+  {
+    id: "dark-food",
+    name: "暗黑料理",
+    hint: "难吃也值得收藏",
+    prompt:
+      "User intent: dark cuisine joke. Only when the image contains food or drink, it may look intentionally strange, overcooked, chaotic, dramatic, smoky, or comically cursed as a collectible dark-cuisine stamp. Keep it playful rather than disgusting: no gore, worms, rot, bodily fluids, disease, or realistic contamination. For non-food images, treat this as a playful dark postcard without harming faces.",
   },
 ];
 
@@ -533,8 +573,10 @@ function renderCreatorPanel({ hasMedia, sourceLabel, previewMode, previewAssetTy
           <div class="creator-panel__field-value">${label}</div>
         </div>
         <p class="creator-panel__hint">${hintText}</p>
+        ${hasMedia && !previewMode && sourceType !== "video" ? renderStaticStampProgress() : ""}
         ${hasMedia && !previewMode && sourceType !== "video" ? renderSeriesCreatorGuide() : ""}
         ${hasMedia && !previewMode && sourceType !== "video" ? renderStampSubjectGuide() : ""}
+        ${hasMedia && !previewMode && sourceType !== "video" ? renderStampIntentGuide() : ""}
         ${hasMedia && sourceType !== "video" ? renderStampStyleGuide() : ""}
         ${isVideoMode ? renderVideoTaskSection({ task, submitting, previewMode }) : ""}
         ${previewMode ? renderPreviewActions({ previewAssetType }) : renderEditorActions({ sourceType, submitting, task })}
@@ -607,6 +649,31 @@ function renderStampSubjectGuide() {
   `;
 }
 
+function renderStampIntentGuide() {
+  const selectedId = state.creator.generationIntentId || "warm-memory";
+
+  return `
+    <section class="stamp-intent-guide" aria-label="生成意图选择">
+      <div class="series-guide__header">
+        <div>
+          <span>MOOD</span>
+          <strong>这次想生成什么感觉</strong>
+        </div>
+        <small>默认会保护美食和人像，不会阴森恶心</small>
+      </div>
+      <div class="stamp-intent-guide__samples">
+        ${STAMP_INTENT_MODES.map((mode) => `
+          <label class="stamp-intent-sample">
+            <input type="radio" name="stamp-intent" value="${mode.id}" ${mode.id === selectedId ? "checked" : ""} />
+            <strong>${mode.name}</strong>
+            <span>${mode.hint}</span>
+          </label>
+        `).join("")}
+      </div>
+    </section>
+  `;
+}
+
 function renderStampStyleGuide() {
   const selectedId = state.creator.stampStyleId || STAMP_VISUAL_STYLES[0].id;
 
@@ -669,13 +736,51 @@ function readCreatorStampSubjectId() {
   return getStampSubjectMode(selectedSubjectId).id;
 }
 
-function buildSeriesAwareStaticPrompt(seriesDraft = {}) {
+function readCreatorGenerationIntentId() {
+  const selectedIntentId = app.querySelector("input[name='stamp-intent']:checked")?.value || state.creator.generationIntentId || "warm-memory";
+  return getStampIntentMode(selectedIntentId).id;
+}
+
+function renderStaticStampProgress() {
+  const progress = state.creator.staticProgress;
+  if (!progress?.active) return "";
+  const percent = clamp(Math.round(Number(progress.percent || 0)), 0, 100);
+  const steps = [
+    "拆开照片",
+    "识别主角",
+    "匹配风格",
+    "上色盖戳",
+    "放入邮集",
+  ];
+  return `
+    <section class="static-stamp-progress" aria-label="邮票生成进度">
+      <div class="static-stamp-progress__top">
+        <strong>${progress.title || "正在生成邮票"}</strong>
+        <span>${percent}%</span>
+      </div>
+      <span class="static-stamp-progress__track">
+        <span class="static-stamp-progress__fill" style="width:${percent}%"></span>
+      </span>
+      <div class="static-stamp-progress__steps">
+        ${steps.map((step, index) => `<span class="${index <= Number(progress.step || 0) ? "is-active" : ""}">${step}</span>`).join("")}
+      </div>
+      <p>${progress.message || "正在把这张照片印成一枚今天的邮票。"}</p>
+    </section>
+  `;
+}
+
+function buildSeriesAwareStaticPrompt(seriesDraft = {}, analysis = null) {
   const series = getSeriesById(seriesDraft.seriesId);
   const stampStyle = getStampVisualStyle(state.creator.stampStyleId);
   const stampSubject = getStampSubjectMode(state.creator.stampSubjectId);
+  const intent = getStampIntentMode(state.creator.generationIntentId);
   const customDescription = (seriesDraft.customSeriesDescription || "").trim();
   const customName = (seriesDraft.customSeriesName || "").trim();
   const sceneContext = customDescription || `${series.description} ${series.scenePrompt}`;
+  const sceneType = analysis?.sceneType || analysis?.subjectType || "unknown";
+  const subjectSummary = analysis?.subjectSummary || analysis?.note || "No reliable scene summary returned.";
+  const mood = analysis?.mood || analysis?.theme || "memory";
+  const safetyNotes = Array.isArray(analysis?.safetyNotes) ? analysis.safetyNotes.join("; ") : "";
 
   return [
     STATIC_STAMP_CROP_PROMPT,
@@ -696,6 +801,21 @@ function buildSeriesAwareStaticPrompt(seriesDraft = {}) {
     `User-selected image type: ${stampSubject.name}.`,
     stampSubject.prompt,
     "This image type direction must improve rendering choices only. It must not add ingredients, people, props, scenery, text, plates, tableware, decorations, or any object that is not already visible in the exact crop.",
+    "",
+    "WHOLE IMAGE ANALYSIS:",
+    `Detected scene type: ${sceneType}.`,
+    `Detected main content: ${subjectSummary}.`,
+    `Detected mood: ${mood}.`,
+    safetyNotes ? `Extra safety notes: ${safetyNotes}.` : "",
+    "Use the whole-image analysis only as context for choosing a suitable style. The generated output still must repaint the exact cropped region and preserve its content.",
+    "",
+    "USER INTENT DIRECTION:",
+    `Selected intent: ${intent.name}.`,
+    intent.prompt,
+    "",
+    "DEFAULT TASTE GUARDRAILS:",
+    "Unless the selected intent explicitly asks for dark cuisine, food and drinks must look safe, edible, freshly served, and appealing. Portraits must remain natural, friendly, and recognizable. Avoid horror, corpse-like skin, mold, rot, gore, worms, disease, dirt, uncanny eyes, melted faces, and nauseating textures.",
+    "If the selected intent is dark cuisine, keep the joke collectible and playful rather than realistically disgusting or unsafe.",
     "",
     "DIVERSITY RULE:",
     "Avoid always producing the same warm postcard look. Push the selected style clearly: engraving should feel etched, airmail should feel blue and document-like, film archive should feel grainy and proof-like, coastal mail should feel airy and washed. Keep the subject unchanged.",
@@ -1388,6 +1508,11 @@ function bindCreatorEvents() {
   app.querySelectorAll("input[name='stamp-subject']").forEach((input) => {
     input.addEventListener("change", () => {
       state.creator.stampSubjectId = getStampSubjectMode(input.value).id;
+    });
+  });
+  app.querySelectorAll("input[name='stamp-intent']").forEach((input) => {
+    input.addEventListener("change", () => {
+      state.creator.generationIntentId = getStampIntentMode(input.value).id;
     });
   });
 
@@ -2389,6 +2514,37 @@ function cropSnapshotCanvasToBase64(snapshotCanvas, crop) {
   return canvas.toDataURL("image/png");
 }
 
+function sourceImageToBase64(sourceImage) {
+  const sourceSize = getSourceDimensions(sourceImage);
+  if (!sourceSize.width || !sourceSize.height) return null;
+  const maxSide = 1280;
+  const scale = Math.min(1, maxSide / Math.max(sourceSize.width, sourceSize.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(sourceSize.width * scale));
+  canvas.height = Math.max(1, Math.round(sourceSize.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(sourceImage, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.88);
+}
+
+function setStaticStampProgress({ step = 0, percent = 0, title = "正在生成邮票", message = "" } = {}) {
+  state.creator.staticProgress = {
+    active: true,
+    step,
+    percent,
+    title,
+    message,
+  };
+  renderApp();
+}
+
+function clearStaticStampProgress() {
+  state.creator.staticProgress = null;
+}
+
 async function generateAIStamp() {
   if (state.creator.sourceType === "video") {
     await submitVideoRegionTask();
@@ -2432,26 +2588,60 @@ async function generateAIStamp() {
   state.creator.seriesDraft = readCreatorSeriesDraft();
   state.creator.stampStyleId = readCreatorStampStyleId();
   state.creator.stampSubjectId = readCreatorStampSubjectId();
+  state.creator.generationIntentId = readCreatorGenerationIntentId();
+  state.creator.submitting = true;
+  setStaticStampProgress({
+    step: 0,
+    percent: 12,
+    message: "正在把照片拆成可以收藏的小小画面。",
+  });
   await preloadStampOverlayAssets(state.creator.stampStyleId);
-  const prompt = buildSeriesAwareStaticPrompt(state.creator.seriesDraft);
+  const analysisImageBase64 = sourceImageToBase64(preparedSource.sourceImage) || base64;
 
   updateCreatorStatus("正在生成邮票…");
 
   try {
+    let stampAnalysis = null;
     try {
-      await fetch("/api/analyze-stamp", {
+      setStaticStampProgress({
+        step: 1,
+        percent: 28,
+        message: "正在识别整张图是什么，再决定怎么盖上风格。",
+      });
+      const analysisResp = await fetch("/api/analyze-stamp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          imageBase64: base64,
+          imageBase64: analysisImageBase64,
           focus: state.creator.crop,
+          styleId: state.creator.stampStyleId,
+          userPrompt: [
+            `subject=${getStampSubjectMode(state.creator.stampSubjectId).name}`,
+            `intent=${getStampIntentMode(state.creator.generationIntentId).name}`,
+          ].join("; "),
           date: new Date().toISOString().slice(0, 7).replace("-", "."),
         }),
       });
+      if (analysisResp.ok) {
+        const analysisData = await analysisResp.json();
+        stampAnalysis = analysisData.analysis || analysisData.meta || null;
+      }
     } catch {
-      // Metadata analysis is helpful, but the crop repaint can continue without it.
+      stampAnalysis = null;
     }
 
+    setStaticStampProgress({
+      step: 2,
+      percent: 48,
+      message: "正在匹配这张图适合的邮票语气。",
+    });
+    const prompt = buildSeriesAwareStaticPrompt(state.creator.seriesDraft, stampAnalysis);
+
+    setStaticStampProgress({
+      step: 3,
+      percent: 68,
+      message: "正在上色、压纸纹、轻轻盖上邮戳。",
+    });
     const resp = await fetch("/api/generate-stamp-image", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -2477,6 +2667,8 @@ async function generateAIStamp() {
       });
       const artifacts = prepareStampArtifacts(img, preparedSource);
       if (!artifacts) {
+        state.creator.submitting = false;
+        clearStaticStampProgress();
         updateCreatorStatus("预览生成失败：缺少底图或选区数据。");
         return;
       }
@@ -2485,13 +2677,23 @@ async function generateAIStamp() {
       state.creator.previewImage = artifacts.previewImage;
       state.creator.archiveImage = artifacts.archiveImage;
       state.creator.stampImage = artifacts.stampImage;
+      setStaticStampProgress({
+        step: 4,
+        percent: 100,
+        message: "邮票已经印好，可以收进邮集了。",
+      });
       updateCreatorStatus("预览已生成，可保存邮票，也可下载带邮票原图。");
       state.creator.previewMode = true;
+      state.creator.submitting = false;
+      clearStaticStampProgress();
       renderApp();
       return;
     }
     throw new Error("No image in response");
   } catch (err) {
+    state.creator.submitting = false;
+    clearStaticStampProgress();
+    renderApp();
     updateCreatorStatus("AI 生成失败，请重试。");
   }
 }
@@ -2651,6 +2853,10 @@ function getStampVisualStyle(styleId = "") {
 
 function getStampSubjectMode(subjectId = "") {
   return STAMP_SUBJECT_MODES.find((mode) => mode.id === subjectId) || STAMP_SUBJECT_MODES[0];
+}
+
+function getStampIntentMode(intentId = "") {
+  return STAMP_INTENT_MODES.find((mode) => mode.id === intentId) || STAMP_INTENT_MODES[0];
 }
 
 function pickStampVisualStyle() {
@@ -3209,6 +3415,8 @@ async function openCamera() {
     archiveImage: null,
     stampImage: null,
     stampSubjectId: "auto",
+    generationIntentId: "warm-memory",
+    staticProgress: null,
     sourceDuration: 0,
     segment: { start: 0, end: 0, duration: 0 },
     task: null,
@@ -3259,6 +3467,8 @@ async function openCamera() {
     archiveImage: null,
     stampImage: null,
     stampSubjectId: "auto",
+    generationIntentId: "warm-memory",
+    staticProgress: null,
     sourceDuration: 0,
     segment: { start: 0, end: 0, duration: 0 },
     task: null,
@@ -3299,6 +3509,8 @@ function handleFileSelection(event) {
       archiveImage: null,
       stampImage: null,
       stampSubjectId: "auto",
+      generationIntentId: "warm-memory",
+      staticProgress: null,
       sourceDuration: 0,
       segment: { start: 0, end: 0, duration: 0 },
       task: null,
@@ -3328,6 +3540,8 @@ function handleFileSelection(event) {
       archiveImage: null,
       stampImage: null,
       stampSubjectId: "auto",
+      generationIntentId: "warm-memory",
+      staticProgress: null,
       sourceDuration: 0,
       segment: { start: 0, end: 0, duration: 0 },
       task: null,

@@ -205,8 +205,8 @@ class DashScopeService {
         if (syncResult) return { ...syncResult, fallbackUsed: index > 0 };
       } catch (error) {
         lastError = error;
-        if (isQuotaLikeError(error)) {
-          console.warn(`[DashScopeService] ${model} quota/limit failure: ${error.message}. Trying next model...`);
+        if (shouldTryNextModel(error)) {
+          console.warn(`[DashScopeService] ${model} sync retryable failure: ${error.message}. Trying next model...`);
           continue;
         }
         console.warn(`[DashScopeService] ${model} sync call failed: ${error.message}. Trying async...`);
@@ -217,8 +217,8 @@ class DashScopeService {
         if (asyncResult) return { ...asyncResult, fallbackUsed: index > 0 };
       } catch (error) {
         lastError = error;
-        if (isQuotaLikeError(error)) {
-          console.warn(`[DashScopeService] ${model} async quota/limit failure: ${error.message}. Trying next model...`);
+        if (shouldTryNextModel(error)) {
+          console.warn(`[DashScopeService] ${model} async retryable failure: ${error.message}. Trying next model...`);
           continue;
         }
         throw error;
@@ -240,6 +240,15 @@ function parseFallbackModels(value, primaryModel) {
 function isQuotaLikeError(error) {
   const text = String(error?.message || error || "").toLowerCase();
   return /quota|limit|throttl|insufficient|exhaust|exceed|billing|balance|额度|限额|免费额度|余额|用完|超出/.test(text);
+}
+
+function isModelUnavailableError(error) {
+  const text = String(error?.message || error || "").toLowerCase();
+  return /model|not found|not exist|unsupported|unavailable|invalid model|deployment|timeout|timed out|network|abort|503|502|504|429|rate/.test(text);
+}
+
+function shouldTryNextModel(error) {
+  return isQuotaLikeError(error) || isModelUnavailableError(error);
 }
 
 module.exports = {

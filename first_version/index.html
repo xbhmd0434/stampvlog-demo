@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>StampVlog / 时空邮局</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="phone-app">
+      <section class="camera-screen" aria-label="StampVlog 实况邮票生成器">
+        <canvas id="sceneCanvas" width="1080" height="1920" aria-label="取景预览"></canvas>
+
+        <header class="top-hud">
+          <div>
+            <p>StampVlog</p>
+            <strong>时空邮局</strong>
+          </div>
+          <span class="live-chip" id="liveChip"><i></i>Live Memory</span>
+        </header>
+
+        <div class="scene-note" id="sceneNote">上传照片、视频或 Live Photo 组合</div>
+
+        <div class="focus-guide" id="focusGuide" role="group" aria-label="主体选择框，可拖动和缩放">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <button class="resize-handle" id="resizeHandle" type="button" aria-label="缩放主体选择框"></button>
+          <em>拖动框选邮票重点</em>
+        </div>
+
+        <section class="bottom-sheet" aria-label="邮票生成控制">
+          <div class="sheet-handle"></div>
+
+          <div class="sheet-title">
+            <div>
+              <p id="statusKicker">Ready</p>
+              <h1 id="statusText">框选画面重点，生成实况邮票</h1>
+            </div>
+            <span id="metaDate">2026.05</span>
+          </div>
+
+          <div class="progress-track">
+            <div id="progressBar"></div>
+          </div>
+
+          <div class="meta-row" aria-label="素材状态">
+            <span id="metaLocation">CITY WALK</span>
+            <span id="metaTheme">FOCUS STAMP</span>
+            <span id="fileMode">等待上传</span>
+          </div>
+
+          <label class="label-editor">
+            <span>标签</span>
+            <input id="customLabelInput" type="text" maxlength="22" value="TRAVEL VLOG" />
+          </label>
+
+          <div class="upload-hint" id="uploadHint">
+            支持 JPG/PNG/WebP/GIF、MP4/MOV，也可以一次选择 iPhone Live Photo 的照片和视频文件。
+          </div>
+
+          <div class="actions">
+            <label class="ghost-button" for="uploadInput">上传</label>
+            <input
+              id="uploadInput"
+              type="file"
+              multiple
+              accept="image/*,video/*,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.mp4,.mov,.m4v"
+            />
+            <button id="retakeButton" class="ghost-button" disabled>重选</button>
+            <button id="stampButton" class="stamp-button">生成邮票</button>
+            <button id="downloadButton" class="ghost-button" disabled>保存</button>
+          </div>
+        </section>
+      </section>
+
+      <section class="next-card" aria-label="实况处理说明">
+        <p class="eyebrow">Live Photo Flow</p>
+        <h2>上传实况素材后，前端会先截取取景框里的关键帧，再交给后端统一风格化。</h2>
+        <ol>
+          <li>单张图片：按框选区域裁切，生成一张邮票封面。</li>
+          <li>视频或 Live Photo：从视频抽取低帧率序列，逐帧裁切主体区域。</li>
+          <li>后端返回风格化帧序列，前端先展示封面，保留后续合成动态实况的接口数据。</li>
+        </ol>
+      </section>
+
+      <canvas id="stampCanvas" width="1080" height="1920" aria-label="生成结果"></canvas>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
